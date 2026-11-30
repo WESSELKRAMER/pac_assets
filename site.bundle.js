@@ -4368,7 +4368,12 @@ function initAwardWinnerStyles(page) {
     const v = ((styleEl && styleEl.getAttribute("data-color-" + k)) || "").trim();
     return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? v : "";
   };
-  const text = (k) => ((styleEl && styleEl.getAttribute("data-" + k)) || "").trim();
+  // Teksten per categorie: verborgen elementen in .award_edition_data (data-award-text="sub-pan-asian" e.d.)
+  const text = (k) => {
+    const el = page.querySelector('[data-award-text="' + k + '"]');
+    if (el && !el.classList.contains("w-dyn-bind-empty")) return el.textContent.trim();
+    return ((styleEl && styleEl.getAttribute("data-" + k)) || "").trim();
+  };
   const illu = (k) => {
     const img = page.querySelector('[data-award-illu="' + k + '"]');
     const src = img && !img.classList.contains("w-dyn-bind-empty") ? img.currentSrc || img.getAttribute("src") || "" : "";
