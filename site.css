@@ -4264,6 +4264,17 @@ html.pac-loader-on::after {
   max-height: 86%;
   transform: translate(-50%, -50%) rotate(-3deg);
 }
+.winner_section.is-no-winner.is-no-illu .winner_section_right {
+  display: none;
+}
+@media (max-width: 991px) {
+  .winner_section.is-no-winner .winner_section_right {
+    min-height: 22rem;
+  }
+  .winner_section.is-no-winner .winner_section_right .pac-award-illu {
+    width: min(64%, 17rem);
+  }
+}
 
 /* Awards: hero-illustratie van de editie, subtiel achter de titel */
 .section_award_hero.has-hero-illu {

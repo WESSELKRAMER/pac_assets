@@ -4621,6 +4621,7 @@ function initAwardsTemplate() {
     if (!winnersOn)
       panel.querySelectorAll(".winners_list .winner_section").forEach((w) => {
         w.classList.add("is-no-winner");
+        if (!w.querySelector(".pac-award-illu")) w.classList.add("is-no-illu");
         w.querySelectorAll(".winner_img_wrap, .winner_text_wrap, .winner_highlight").forEach((e) => e.remove());
       });
     panel.querySelectorAll(".winners_list .winner_section .secondary_cta").forEach((a) => {
