@@ -4368,6 +4368,7 @@ function initAwardWinnerStyles(page) {
     const v = ((styleEl && styleEl.getAttribute("data-color-" + k)) || "").trim();
     return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? v : "";
   };
+  const text = (k) => ((styleEl && styleEl.getAttribute("data-" + k)) || "").trim();
   const illu = (k) => {
     const img = page.querySelector('[data-award-illu="' + k + '"]');
     const src = img && !img.classList.contains("w-dyn-bind-empty") ? img.currentSrc || img.getAttribute("src") || "" : "";
@@ -4410,6 +4411,18 @@ function initAwardWinnerStyles(page) {
     if (color) {
       sec.style.setProperty("--award-color", color);
       sec.setAttribute("data-award-tone", isLight(color) ? "light" : "dark");
+    }
+    // Ondertitel en omschrijving per editie (CMS: Editie > Ondertitel … / Omschrijving …). Leeg = tekst uit het template.
+    const desc = text("desc-" + key);
+    const descEl = sec.querySelector(".award_winner_p_wrap p") || sec.querySelector(".award_winner_p_wrap");
+    if (desc && descEl) descEl.textContent = desc;
+    const sub = text("sub-" + key);
+    const titleWrap = sec.querySelector(".title_wrap");
+    if (sub && titleWrap && !titleWrap.querySelector(".pac-award-sub")) {
+      const s = document.createElement("p");
+      s.className = "pac-award-sub";
+      s.textContent = sub;
+      titleWrap.appendChild(s);
     }
     const src = illu(key);
     const right = sec.querySelector(".winner_section_right");
@@ -4603,9 +4616,16 @@ function initAwardsTemplate() {
   });
   const panel = page.querySelector('[data-award-tab="' + tab + '"]');
 
-  // Winnaars pas tonen als ze bekend zijn
+  // Winnaars pas tonen als ze bekend zijn; de categorieën (titel, omschrijving, longlist-link) blijven staan
   if (panel && tab === "awards") {
-    if (!winnersOn) panel.querySelectorAll(".winners_list").forEach((w) => { const sec = w.closest(".section_awards"); if (sec) sec.remove(); });
+    if (!winnersOn)
+      panel.querySelectorAll(".winners_list .winner_section").forEach((w) => {
+        w.classList.add("is-no-winner");
+        w.querySelectorAll(".winner_img_wrap, .winner_text_wrap, .winner_highlight").forEach((e) => e.remove());
+      });
+    panel.querySelectorAll(".winners_list .winner_section .secondary_cta").forEach((a) => {
+      if (slug) a.setAttribute("href", awardsEditionUrl(slug, "longlist"));
+    });
     panel.querySelectorAll(".w-video.w-dyn-bind-empty, .w-embed-youtubevideo.w-dyn-bind-empty").forEach((v) => {
       const sec = Array.from(panel.children).find((c) => c.contains(v));
       if (sec) sec.remove();

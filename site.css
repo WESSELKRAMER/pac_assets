@@ -4250,6 +4250,20 @@ html.pac-loader-on::after {
     width: 120%;
   }
 }
+/* Ondertitel van de categorie (CMS: Editie > Ondertitel …) */
+.pac-award-sub {
+  margin: 0.5em 0 0;
+  font-style: italic;
+  opacity: 0.8;
+}
+/* Winnaars nog niet bekend: alleen de categorie, rechts de illustratie van de award */
+.winner_section.is-no-winner .winner_section_right .pac-award-illu {
+  left: 50%;
+  top: 50%;
+  width: min(72%, 26rem);
+  max-height: 86%;
+  transform: translate(-50%, -50%) rotate(-3deg);
+}
 
 /* Awards: hero-illustratie van de editie, subtiel achter de titel */
 .section_award_hero.has-hero-illu {
