@@ -4323,10 +4323,17 @@ html.pac-loader-on::after {
 /* Awards: volledig hero-beeld (niet-transparant, bijv. campagnebeeld) als brede band onder de tekst.
    De bovenrand loopt over in de themakleur, de onderrand in het wit van de pagina. */
 .section_award_hero.has-hero-visual {
+  --hero-visual-gap: clamp(3rem, 6vw, 6rem);
   position: relative;
   overflow: clip;
-  background-image: none;
-  background-color: var(--awards-theme, var(--pac-orange--500));
+  padding-bottom: var(--hero-visual-gap);
+  /* Themakleur achter tekst en beeld, wit in de ruimte onder het beeld */
+  background-image: linear-gradient(
+    180deg,
+    var(--awards-theme, var(--pac-orange--500)) calc(100% - var(--hero-visual-gap)),
+    var(--pac-light--500, #fff) calc(100% - var(--hero-visual-gap))
+  );
+  background-color: var(--pac-light--500, #fff);
 }
 .section_award_hero.has-hero-visual > .container {
   position: relative;
@@ -4361,9 +4368,9 @@ html.pac-loader-on::after {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: 30%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--pac-light--500, #fff));
+  bottom: -1px;
+  height: 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--pac-light--500, #fff) 92%);
 }
 /* Op de andere tabs (shortlist, longlist …) een lagere band, zodat de inhoud niet te ver wegzakt */
 [data-award-tab]:not([data-award-tab="awards"]) .pac-hero-visual {
