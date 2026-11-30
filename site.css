@@ -4320,8 +4320,71 @@ html.pac-loader-on::after {
   }
 }
 
-/* Met een hero-illustratie het grote jaartal verbergen (botste met de illustratie) */
-.section_award_hero.has-hero-illu .display_text_big_wrapper {
+/* Awards: volledig hero-beeld (niet-transparant, bijv. campagnebeeld) als brede band onder de tekst.
+   De bovenrand loopt over in de themakleur, de onderrand in het wit van de pagina. */
+.section_award_hero.has-hero-visual {
+  position: relative;
+  overflow: clip;
+  background-image: none;
+  background-color: var(--awards-theme, var(--pac-orange--500));
+}
+.section_award_hero.has-hero-visual > .container {
+  position: relative;
+  z-index: 1;
+}
+.pac-hero-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 78vh;
+  margin-top: clamp(-14rem, -10vw, -4rem);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+}
+.pac-hero-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 1.2s ease, transform 2.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.section_award_hero.is-hero-visual-ready .pac-hero-visual img {
+  opacity: 1;
+  transform: none;
+}
+.pac-hero-visual::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--pac-light--500, #fff));
+}
+/* Op de andere tabs (shortlist, longlist …) een lagere band, zodat de inhoud niet te ver wegzakt */
+[data-award-tab]:not([data-award-tab="awards"]) .pac-hero-visual {
+  max-height: 44vh;
+}
+@media (max-width: 767px) {
+  .pac-hero-visual {
+    margin-top: -3rem;
+    max-height: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pac-hero-visual img {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Met een hero-illustratie of -beeld het grote jaartal verbergen (botste met de illustratie) */
+.section_award_hero.has-hero-illu .display_text_big_wrapper,
+.section_award_hero.has-hero-visual .display_text_big_wrapper {
   display: none;
 }
 

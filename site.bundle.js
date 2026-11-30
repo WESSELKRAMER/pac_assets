@@ -4387,9 +4387,53 @@ function initAwardWinnerStyles(page) {
   };
   // Hero-illustratie (CMS: Editie > Hero illustratie), subtiel achter de titel in het kleurverloop
   const heroSrc = illu("hero");
+  // Is het beeld transparant (illustratie) of een volledig beeld (bijv. campagnebeeld)?
+  // Volledig beeld -> brede band onder de tekst die in het kleurverloop overloopt.
+  const heroOpaque = (src) =>
+    new Promise((resolve) => {
+      const probe = new Image();
+      probe.crossOrigin = "anonymous";
+      probe.onload = () => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = 48;
+          c.height = 27;
+          const x = c.getContext("2d");
+          x.drawImage(probe, 0, 0, c.width, c.height);
+          const d = x.getImageData(0, 0, c.width, c.height).data;
+          let clear = 0;
+          for (let i = 3; i < d.length; i += 4) if (d[i] < 250) clear++;
+          resolve(clear / (d.length / 4) < 0.02);
+        } catch (e) {
+          resolve(/\.jpe?g(\?|$)/i.test(src));
+        }
+      };
+      probe.onerror = () => resolve(false);
+      probe.src = src;
+    });
+  const addHeroVisual = (hero) => {
+    if (hero.querySelector(".pac-hero-visual, .pac-hero-illu")) return;
+    const w = document.createElement("div");
+    w.className = "pac-hero-visual";
+    w.setAttribute("aria-hidden", "true");
+    const im = document.createElement("img");
+    im.alt = "";
+    im.decoding = "async";
+    im.onload = () => hero.classList.add("is-hero-visual-ready");
+    im.src = heroSrc;
+    w.appendChild(im);
+    hero.classList.add("has-hero-visual");
+    hero.appendChild(w);
+    if (typeof hasScrollTrigger !== "undefined" && hasScrollTrigger) requestAnimationFrame(() => ScrollTrigger.refresh());
+  };
   if (heroSrc) {
-    page.querySelectorAll(".section_award_hero").forEach((hero) => {
-      if (hero.querySelector(".pac-hero-illu")) return;
+    heroOpaque(heroSrc).then((opaque) => {
+      page.querySelectorAll(".section_award_hero").forEach((hero) => (opaque ? addHeroVisual(hero) : addHeroIllu(hero)));
+    });
+  }
+  function addHeroIllu(hero) {
+    {
+      if (hero.querySelector(".pac-hero-illu, .pac-hero-visual")) return;
       const w = document.createElement("div");
       w.className = "pac-hero-illu";
       w.setAttribute("aria-hidden", "true");
@@ -4404,7 +4448,7 @@ function initAwardWinnerStyles(page) {
       w.appendChild(im);
       hero.classList.add("has-hero-illu");
       hero.insertBefore(w, hero.firstChild);
-    });
+    }
   }
   page.querySelectorAll(".winner_section").forEach((sec) => {
     const title = ((sec.querySelector("h2") || {}).textContent || "").trim();
@@ -4498,8 +4542,8 @@ function createWinnersPanel(page) {
   // Illustraties opnieuw laten opbouwen (de kloon is gemaakt voordat ze bijgesneden waren)
   sec.querySelectorAll(".pac-award-illu").forEach((e) => e.remove());
   sec.querySelectorAll(".winner_section").forEach((w) => w.classList.remove("has-award-illu"));
-  hero.querySelectorAll(".pac-hero-illu").forEach((e) => e.remove());
-  hero.classList.remove("has-hero-illu", "is-hero-illu-ready");
+  hero.querySelectorAll(".pac-hero-illu, .pac-hero-visual").forEach((e) => e.remove());
+  hero.classList.remove("has-hero-illu", "is-hero-illu-ready", "has-hero-visual", "is-hero-visual-ready");
   panel.append(hero, sec);
   awardsPanel.after(panel);
   initAwardWinnerStyles(page);
