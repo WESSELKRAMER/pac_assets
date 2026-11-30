@@ -4673,6 +4673,18 @@ function initAwardsTemplate() {
         if (!w.querySelector(".pac-award-illu")) w.classList.add("is-no-illu");
         w.querySelectorAll(".winner_img_wrap, .winner_text_wrap, .winner_highlight").forEach((e) => e.remove());
       });
+    // Witruimte tussen de vorige sectie en de categorieën als geen van beide een spacer heeft
+    panel.querySelectorAll(".winners_list").forEach((list) => {
+      const sec = list.closest(".section_awards");
+      const prev = sec && sec.previousElementSibling;
+      if (!sec || !prev) return;
+      const endsWithSpacer = prev.lastElementChild && prev.lastElementChild.classList.contains("u-sec-spacer");
+      const startsWithSpacer = sec.firstElementChild && sec.firstElementChild.classList.contains("u-sec-spacer");
+      if (endsWithSpacer || startsWithSpacer) return;
+      const sp = document.createElement("div");
+      sp.className = "u-sec-spacer";
+      sec.insertBefore(sp, sec.firstChild);
+    });
     panel.querySelectorAll(".winners_list .winner_section .secondary_cta").forEach((a) => {
       if (slug) a.setAttribute("href", awardsEditionUrl(slug, "longlist"));
     });
